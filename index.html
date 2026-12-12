@@ -325,6 +325,9 @@ footer .ver{opacity:.6;white-space:nowrap}
   max-width:calc(100% - 2*var(--pad) - 120px);max-height:calc(100% - 40px);
   object-fit:contain;
   box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .4s var(--ease)}
+/* el video se apoya sobre su cuadro fijo (la img), que es la que define el tamaño */
+.lb-stage video{position:absolute;object-fit:cover;pointer-events:none;animation:pop .4s var(--ease)}
+.lb-stage [hidden]{display:none!important}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;
   border-radius:50%;border:2px solid var(--cream);display:grid;place-items:center;
@@ -651,7 +654,7 @@ footer .ver{opacity:.6;white-space:nowrap}
 
 <footer>
   <span>© 2026 Luciana Garrido — Mendoza, Argentina</span>
-  <span>Diseñado y programado desde cero · <span class="ver">v2.1 · 12/12/2026</span></span>
+  <span>Diseñado y programado desde cero · <span class="ver">v2.2 · 12/12/2026</span></span>
 </footer>
 
 <!-- ===== LIGHTBOX ===== -->
@@ -665,6 +668,7 @@ footer .ver{opacity:.6;white-space:nowrap}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 4 L7 12 L15 20"/></svg>
     </button>
     <img id="lbImg" alt="">
+    <video id="lbVid" muted loop playsinline autoplay preload="auto" hidden></video>
     <button class="lb-nav next" id="lbNext" aria-label="Siguiente">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4 L17 12 L9 20"/></svg>
     </button>
@@ -676,6 +680,13 @@ footer .ver{opacity:.6;white-space:nowrap}
 </div>
 
 <script>
+/* subir ASSET_V cada vez que se reemplaza una imagen con el mismo nombre:
+   netlify.toml cachea /assets/img/* como immutable por un año */
+const ASSET_V = '2.2';
+const V = p => p + '?v=' + ASSET_V;
+const isVid = p => /\.mp4$/.test(p);
+const still = p => isVid(p) ? p.replace(/\.mp4$/, '.webp') : p; // cuadro fijo del video
+
 const GALLERIES = [
   {
     "title": "Indómita — Rebranding",
@@ -690,7 +701,7 @@ const GALLERIES = [
     "kind": "Freelance",
     "cover": "assets/img/cover-indomita.webp",
     "images": [
-      "assets/img/indomita-01.webp",
+      "assets/img/indomita-01.mp4",
       "assets/img/indomita-02.webp",
       "assets/img/indomita-03.webp",
       "assets/img/indomita-04.webp",
@@ -700,9 +711,7 @@ const GALLERIES = [
       "assets/img/indomita-08.webp",
       "assets/img/indomita-09.webp",
       "assets/img/indomita-10.webp",
-      "assets/img/indomita-11.webp",
-      "assets/img/indomita-12.webp",
-      "assets/img/indomita-13.webp"
+      "assets/img/indomita-11.webp"
     ]
   },
   {
@@ -719,7 +728,7 @@ const GALLERIES = [
     "cover": "assets/img/cover-arboredo.webp",
     "images": [
       "assets/img/arboredo-01.webp",
-      "assets/img/arboredo-02.webp",
+      "assets/img/arboredo-02.mp4",
       "assets/img/arboredo-03.webp",
       "assets/img/arboredo-04.webp",
       "assets/img/arboredo-05.webp",
@@ -731,15 +740,38 @@ const GALLERIES = [
       "assets/img/arboredo-11.webp",
       "assets/img/arboredo-12.webp",
       "assets/img/arboredo-13.webp",
-      "assets/img/arboredo-14.webp",
-      "assets/img/arboredo-15.webp",
-      "assets/img/arboredo-16.webp"
+      "assets/img/arboredo-14.webp"
+    ]
+  },
+  {
+    "title": "Recrearte Club — Estrategia creativa",
+    "meta": "Veka Studio · Branding 2026 · En desarrollo",
+    "desc": "Espacio de juego libre y café para familias en Villa La Angostura. Estrategia creativa y dirección estética de la marca: moodboard, paleta y bocetos de logo, con una R que se estira como un tobogán y una mamá nutria con su cría como ícono. Proyecto en curso, todavía sin publicar.",
+    "tags": [
+      "Estrategia creativa",
+      "Moodboard",
+      "Paleta de color",
+      "Bocetos de logo"
+    ],
+    "kind": "Freelance",
+    "cover": "assets/img/cover-recrearte.webp",
+    "images": [
+      "assets/img/recrearte-01.webp",
+      "assets/img/recrearte-02.webp",
+      "assets/img/recrearte-03.webp",
+      "assets/img/recrearte-04.webp",
+      "assets/img/recrearte-05.webp",
+      "assets/img/recrearte-06.webp",
+      "assets/img/recrearte-07.webp",
+      "assets/img/recrearte-08.webp",
+      "assets/img/recrearte-09.webp",
+      "assets/img/recrearte-10.webp"
     ]
   },
   {
     "title": "Mikastudio — Carrusel para Instagram",
     "meta": "Mikastudio, Chile · Pasantía 2026",
-    "desc": "Carrusel sobre el uso de la IA y el criterio creativo, con estética editorial, hecho durante una pasantía remota de 60 horas entre agosto y octubre de 2026. Es la única pieza de la pasantía que puedo publicar: el resto todavía no salió.",
+    "desc": "Carrusel sobre el uso de la IA y el criterio creativo, con estética editorial, hecho durante una pasantía remota de 60 horas entre agosto y octubre de 2026.",
     "tags": [
       "Redes sociales",
       "Editorial",
@@ -758,6 +790,27 @@ const GALLERIES = [
       "assets/img/mika-07.webp",
       "assets/img/mika-08.webp",
       "assets/img/mika-09.webp"
+    ]
+  },
+  {
+    "title": "Pets Love It — Carrusel para Instagram",
+    "meta": "Mikastudio, Chile · Pasantía 2026",
+    "desc": "Carrusel educativo para una peluquería de mascotas en Santiago de Chile: cuatro datos de cuidado (uñas, dientes, pelo y baño) y un cierre que invita a reservar turno. Turquesa y magenta de la marca, fotos recortadas y trazos ilustrados que le dan ritmo a cada slide.",
+    "tags": [
+      "Redes sociales",
+      "Carrusel",
+      "Fotomontaje",
+      "Ilustración"
+    ],
+    "kind": "Pasantía",
+    "cover": "assets/img/cover-pets.webp",
+    "images": [
+      "assets/img/pets-01.webp",
+      "assets/img/pets-02.webp",
+      "assets/img/pets-03.webp",
+      "assets/img/pets-04.webp",
+      "assets/img/pets-05.webp",
+      "assets/img/pets-06.webp"
     ]
   },
   {
@@ -945,7 +998,7 @@ const GALLERIES = [
       <div class="shot">
         <span class="num">${String(i+1).padStart(2,'0')}</span>
         <span class="kind k-${g.kind.toLowerCase().replace(/[^a-z]/g,'')}">${g.kind}</span>
-        <img src="${g.cover}" alt="${g.title}" loading="lazy">
+        <img src="${V(g.cover)}" alt="${g.title}" loading="lazy">
         <span class="veil"></span>
         <span class="open">Ver proyecto</span>
       </div>
@@ -1001,6 +1054,7 @@ const GALLERIES = [
 /* ---- lightbox ---- */
 let LB={g:0,i:0},savedY=0;
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
+      lbVid=document.getElementById('lbVid'),
       lbT=document.getElementById('lbTitle'),lbM=document.getElementById('lbMeta'),
       lbNow=document.getElementById('lbNow'),lbTot=document.getElementById('lbTot'),
       lbTh=document.getElementById('lbThumbs');
@@ -1014,7 +1068,7 @@ function openLB(g){
   LB.g=g;LB.i=0;
   const G=GALLERIES[g];
   lbT.textContent=G.title;lbM.textContent=G.meta;lbTot.textContent=G.images.length;
-  lbTh.innerHTML=G.images.map((s,i)=>`<img src="${s}" data-i="${i}" alt="Página ${i+1}" loading="lazy">`).join('');
+  lbTh.innerHTML=G.images.map((s,i)=>`<img src="${V(still(s))}" data-i="${i}" alt="Página ${i+1}" loading="lazy">`).join('');
   lbTh.querySelectorAll('img').forEach(t=>t.addEventListener('click',()=>go(+t.dataset.i)));
   const multi=G.images.length>1;
   document.getElementById('lbPrev').hidden=!multi;
@@ -1026,24 +1080,36 @@ function openLB(g){
 function go(i){
   const G=GALLERIES[LB.g];
   LB.i=(i+G.images.length)%G.images.length;
-  lbImg.src=G.images[LB.i];
-  lbImg.alt=G.title+' — página '+(LB.i+1);
+  const src=G.images[LB.i];
+  lbImg.src=V(still(src));
+  lbImg.alt=G.title+(isVid(src)?' — animación':' — página '+(LB.i+1));
+  if(isVid(src)){lbVid.hidden=false;lbVid.muted=true;lbVid.src=V(src);
+    lbVid.play().catch(()=>{});if(lbImg.complete)placeVid();}
+  else stopVid();
   lbNow.textContent=LB.i+1;
-  lbImg.style.animation='none';void lbImg.offsetWidth;lbImg.style.animation='';
+  [lbImg,lbVid].forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation='';});
   lbTh.querySelectorAll('img').forEach((t,k)=>t.classList.toggle('on',k===LB.i));
   const on=lbTh.querySelector('img.on');
   if(on) lbTh.scrollTo({left:on.offsetLeft-lbTh.clientWidth/2+on.offsetWidth/2,behavior:'smooth'});
 }
-function closeLB(){lb.classList.remove('on');document.body.classList.remove('is-locked');unlockScroll();}
+function stopVid(){lbVid.hidden=true;lbVid.pause();lbVid.removeAttribute('src');lbVid.load();}
+/* copia la caja de la img (offset* ignora la animacion de escala) */
+function placeVid(){if(lbVid.hidden)return;
+  Object.assign(lbVid.style,{left:lbImg.offsetLeft+'px',top:lbImg.offsetTop+'px',
+    width:lbImg.offsetWidth+'px',height:lbImg.offsetHeight+'px'});}
+lbImg.addEventListener('load',placeVid);
+addEventListener('resize',placeVid);
+function closeLB(){stopVid();lb.classList.remove('on');document.body.classList.remove('is-locked');unlockScroll();}
 document.getElementById('lbClose').addEventListener('click',closeLB);
 document.getElementById('lbPrev').addEventListener('click',()=>go(LB.i-1));
 document.getElementById('lbNext').addEventListener('click',()=>go(LB.i+1));
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lb-stage'))closeLB();});
 lb.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
-lb.addEventListener('touchmove',e=>{if(e.target.closest('.thumbs'))return;e.preventDefault();},{passive:false});
+const zoomed=()=>window.visualViewport&&visualViewport.scale>1.01;
+lb.addEventListener('touchmove',e=>{if(e.target.closest('.thumbs')||e.touches.length>1||zoomed())return;e.preventDefault();},{passive:false});
 /* deslizar para pasar de pagina en el celular */
 let tx=null,ty=null;
-lb.addEventListener('touchstart',e=>{if(e.target.closest('.thumbs'))return;
+lb.addEventListener('touchstart',e=>{if(e.target.closest('.thumbs')||e.touches.length>1||zoomed()){tx=null;return;}
   tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{if(tx===null)return;
   const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
