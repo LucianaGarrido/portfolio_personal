@@ -302,6 +302,7 @@ nav a.cta:hover{background:var(--yellow);color:var(--ink)}
 footer{background:var(--ink);color:var(--cream-70);padding:24px var(--pad);
   border-top:1px solid var(--cream-35);display:flex;justify-content:space-between;
   gap:16px;flex-wrap:wrap;font-family:var(--sub);font-weight:500;font-size:13px}
+footer .ver{opacity:.6;white-space:nowrap}
 
 /* ============ LIGHTBOX ============ */
 #lb{position:fixed;inset:0;z-index:8000;background:#3A241D;
@@ -316,15 +317,20 @@ footer{background:var(--ink);color:var(--cream-70);padding:24px var(--pad);
   text-transform:uppercase;border:2px solid var(--cream);border-radius:999px;
   padding:10px 20px;transition:background .3s,color .3s}
 .lb-close:hover{background:var(--cream);color:var(--ink)}
-.lb-stage{flex:1;position:relative;display:grid;place-items:center;
-  padding:20px var(--pad);min-height:0}
-.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;
+/* el escenario toma todo el alto libre; la imagen se posiciona en absoluto dentro
+   para que max-width/max-height se calculen contra una caja de tamaño definido
+   (en grid/flex el % no limitaba y la pieza se salía recortada) */
+.lb-stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;overflow:hidden}
+.lb-stage img{position:absolute;inset:0;margin:auto;width:auto;height:auto;
+  max-width:calc(100% - 2*var(--pad) - 120px);max-height:calc(100% - 40px);
+  object-fit:contain;
   box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .4s var(--ease)}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;
   border-radius:50%;border:2px solid var(--cream);display:grid;place-items:center;
-  transition:background .3s,color .3s;z-index:2}
+  background:rgba(58,36,29,.72);transition:background .3s,color .3s;z-index:2}
 .lb-nav:hover{background:var(--cream);color:var(--ink)}
+.lb-nav[hidden]{display:none}
 .lb-nav.prev{left:calc(var(--pad)/2)}
 .lb-nav.next{right:calc(var(--pad)/2)}
 .lb-nav svg{width:20px;height:20px}
@@ -357,7 +363,16 @@ footer{background:var(--ink);color:var(--cream-70);padding:24px var(--pad);
   .hero-foot{flex-direction:column;align-items:flex-start}
   .hero-end{align-items:flex-start;text-align:left}
   .item{grid-template-columns:1fr;gap:5px}
-  .lb-nav{width:44px;height:44px}
+  /* visor en movil: la pieza usa todo el ancho y las flechas bajan */
+  .lb-bar{padding:12px 16px;gap:12px;flex-wrap:nowrap}
+  .lb-bar>div{min-width:0}
+  .lb-bar h4{font-size:15px}
+  .lb-close{padding:8px 14px;font-size:12px;flex-shrink:0}
+  .lb-stage img{inset:12px 12px 68px;max-width:calc(100% - 24px);max-height:calc(100% - 80px)}
+  .lb-nav{width:44px;height:44px;top:auto;bottom:12px;transform:none}
+  .lb-nav.prev{left:calc(50% - 56px)}
+  .lb-nav.next{right:calc(50% - 56px)}
+  .lb-foot{padding:10px 16px}
   .cv-head,.works-head{align-items:flex-start}
 }
 </style>
@@ -636,7 +651,7 @@ footer{background:var(--ink);color:var(--cream-70);padding:24px var(--pad);
 
 <footer>
   <span>© 2026 Luciana Garrido — Mendoza, Argentina</span>
-  <span>Diseñado y programado desde cero</span>
+  <span>Diseñado y programado desde cero · <span class="ver">v2.1 · 12/12/2026</span></span>
 </footer>
 
 <!-- ===== LIGHTBOX ===== -->
@@ -1001,6 +1016,9 @@ function openLB(g){
   lbT.textContent=G.title;lbM.textContent=G.meta;lbTot.textContent=G.images.length;
   lbTh.innerHTML=G.images.map((s,i)=>`<img src="${s}" data-i="${i}" alt="Página ${i+1}" loading="lazy">`).join('');
   lbTh.querySelectorAll('img').forEach(t=>t.addEventListener('click',()=>go(+t.dataset.i)));
+  const multi=G.images.length>1;
+  document.getElementById('lbPrev').hidden=!multi;
+  document.getElementById('lbNext').hidden=!multi;
   lockScroll();
   lb.classList.add('on');document.body.classList.add('is-locked');
   go(0);
@@ -1023,6 +1041,13 @@ document.getElementById('lbNext').addEventListener('click',()=>go(LB.i+1));
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lb-stage'))closeLB();});
 lb.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 lb.addEventListener('touchmove',e=>{if(e.target.closest('.thumbs'))return;e.preventDefault();},{passive:false});
+/* deslizar para pasar de pagina en el celular */
+let tx=null,ty=null;
+lb.addEventListener('touchstart',e=>{if(e.target.closest('.thumbs'))return;
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+lb.addEventListener('touchend',e=>{if(tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(LB.i+(dx<0?1:-1));});
 addEventListener('keydown',e=>{
   if(!lb.classList.contains('on'))return;
   if(e.key==='Escape')closeLB();
